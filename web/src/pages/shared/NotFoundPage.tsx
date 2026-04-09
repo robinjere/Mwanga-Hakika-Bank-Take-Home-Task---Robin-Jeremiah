@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { buttonVariants } from '@/components/ui/button';
 
 export default function NotFoundPage() {
   return (
@@ -15,12 +15,10 @@ export default function NotFoundPage() {
         <p className="mt-2 text-sm text-muted-foreground max-w-sm mx-auto">
           The page you're looking for doesn't exist or has been moved.
         </p>
-        <Button asChild variant="outline" className="mt-8 gap-2">
-          <Link to="/">
-            <ArrowLeft className="h-4 w-4" />
-            Back to home
-          </Link>
-        </Button>
+        <Link to="/" className={buttonVariants({ variant: 'outline', className: 'mt-8 gap-2' })}>
+          <ArrowLeft className="h-4 w-4" />
+          Back to home
+        </Link>
       </div>
     </div>
   );

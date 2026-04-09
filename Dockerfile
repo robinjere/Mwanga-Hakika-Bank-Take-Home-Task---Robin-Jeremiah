@@ -2,11 +2,12 @@
 FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /workspace
 
+RUN apk add --no-cache maven
+
 COPY pom.xml .
 COPY src src
 
 RUN --mount=type=cache,target=/root/.m2 \
-    ./mvnw -B -q package -DskipTests 2>/dev/null || \
     mvn -B -q package -DskipTests
 
 # --- Runtime stage ---

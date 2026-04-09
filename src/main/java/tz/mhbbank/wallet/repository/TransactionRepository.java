@@ -17,14 +17,14 @@ public interface TransactionRepository extends JpaRepository<Transaction, String
 
     Optional<Transaction> findFirstByIdempotencyKey(String idempotencyKey);
 
-    @Query("""
+    @Query(value = """
         SELECT COALESCE(SUM(t.amount), 0)
-        FROM Transaction t
-        WHERE t.wallet.id = :walletId
-          AND t.type = tz.mhbbank.wallet.domain.Transaction.Type.DEBIT
-          AND t.status = tz.mhbbank.wallet.domain.Transaction.Status.COMPLETED
-          AND CAST(t.createdAt AS date) = CURRENT_DATE
-        """)
+        FROM transactions t
+        WHERE t.wallet_id = :walletId
+          AND t.type = 'DEBIT'
+          AND t.status = 'COMPLETED'
+          AND t.created_at::date = CURRENT_DATE
+        """, nativeQuery = true)
     BigDecimal sumTodayDebits(@Param("walletId") UUID walletId);
 
     Page<Transaction> findByWalletIdOrderByCreatedAtDesc(UUID walletId, Pageable pageable);

@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { ShieldOff, ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 
 export default function UnauthorizedPage() {
   const navigate = useNavigate();
@@ -21,9 +21,7 @@ export default function UnauthorizedPage() {
             <ArrowLeft className="h-4 w-4" />
             Go back
           </Button>
-          <Button asChild>
-            <Link to="/">Home</Link>
-          </Button>
+          <Link to="/" className={buttonVariants()}>Home</Link>
         </div>
       </div>
     </div>

@@ -34,12 +34,12 @@ import type { Transaction } from '@/types/transaction';
 
 const topUpSchema = z.object({
   amount: z.coerce
-    .number({ invalid_type_error: 'Enter a valid amount' })
+    .number({ error: 'Enter a valid amount' })
     .min(1, 'Minimum amount is 1')
     .max(50_000_000, 'Maximum amount is 50,000,000'),
 });
 
-type TopUpFormData = z.infer<typeof topUpSchema>;
+type TopUpFormData = { amount: number };
 
 const TX_PAGE_SIZE = 10;
 
@@ -129,7 +129,7 @@ export default function WalletDetailPage() {
     reset,
     formState: { errors },
   } = useForm<TopUpFormData>({
-    resolver: zodResolver(topUpSchema),
+    resolver: zodResolver(topUpSchema) as never,
   });
 
   const onSubmitTopUp = (data: TopUpFormData) => {
