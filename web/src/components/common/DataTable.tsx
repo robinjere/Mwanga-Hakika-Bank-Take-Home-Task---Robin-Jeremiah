@@ -8,7 +8,8 @@ import {
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
 import { TableSkeleton } from '@/components/common/LoadingSkeleton';
-import { ChevronLeft, ChevronRight, Inbox } from 'lucide-react';
+import EmptyState from '@/components/common/EmptyState';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 export interface ColumnDef<T> {
   header: string;
@@ -49,12 +50,7 @@ export default function DataTable<T>({
   }
 
   if (!isLoading && data.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center rounded-lg border border-border bg-card py-16">
-        <Inbox className="h-10 w-10 text-muted-foreground/50 mb-3" />
-        <p className="text-sm text-muted-foreground">{emptyMessage}</p>
-      </div>
-    );
+    return <EmptyState message={emptyMessage} />;
   }
 
   return (

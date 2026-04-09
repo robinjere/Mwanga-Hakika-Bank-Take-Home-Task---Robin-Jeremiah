@@ -3,7 +3,8 @@ import { ArrowLeftRight, PlusCircle, Copy, Check } from 'lucide-react';
 import { useState } from 'react';
 
 import PageHeader from '@/components/common/PageHeader';
-import { CardSkeleton } from '@/components/common/LoadingSkeleton';
+import EmptyState from '@/components/common/EmptyState';
+import { CardSkeleton, TransactionRowSkeleton } from '@/components/common/LoadingSkeleton';
 import TransactionRow from '@/components/common/TransactionRow';
 import ErrorMessage from '@/components/common/ErrorMessage';
 import { Button } from '@/components/ui/button';
@@ -108,12 +109,9 @@ export default function DashboardPage() {
         </div>
 
         {history.isLoading ? (
-          <div className="space-y-3">
+          <div className="space-y-2">
             {Array.from({ length: 5 }).map((_, i) => (
-              <div
-                key={i}
-                className="animate-pulse rounded-lg border border-border bg-card px-4 py-3 h-[58px]"
-              />
+              <TransactionRowSkeleton key={i} />
             ))}
           </div>
         ) : history.isError ? (
@@ -125,11 +123,7 @@ export default function DashboardPage() {
             ))}
           </div>
         ) : (
-          <div className="rounded-xl border border-border bg-card py-12 text-center">
-            <p className="text-muted-foreground text-sm">
-              No transactions yet
-            </p>
-          </div>
+          <EmptyState variant="transactions" />
         )}
       </div>
     </div>

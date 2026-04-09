@@ -61,5 +61,13 @@ services:
       retries: 3
       start_period: 30s
 
+  web:
+    build: ./web
+    ports:
+      - '5005:80'
+    depends_on:
+      wallet-api:
+        condition: service_healthy
+
 volumes:
   pgdata:

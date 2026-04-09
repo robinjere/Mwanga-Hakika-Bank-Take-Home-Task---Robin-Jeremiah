@@ -43,6 +43,7 @@ A full-stack digital wallet platform enabling P2P transfers, wallet top-ups, and
   - [Project Structure](#project-structure)
   - [Docker Cold-Start QA Checklist](#docker-cold-start-qa-checklist)
   - [License](#license)
+- [Mwanga-Hakika-Bank-Take-Home-Task---Robin-Jeremiah](#mwanga-hakika-bank-take-home-task---robin-jeremiah)
 
 ---
 
@@ -94,7 +95,7 @@ A full-stack digital wallet platform enabling P2P transfers, wallet top-ups, and
 
 ```bash
 # Clone and enter the project
-git clone <repository-url> && cd app.mhb
+git clone https://github.com/robinjere/Mwanga-Hakika-Bank-Take-Home-Task---Robin-Jeremiah.git && cd Mwanga-Hakika-Bank-Take-Home-Task---Robin-Jeremiah
 
 # Create environment file from template
 cp .env.example .env
