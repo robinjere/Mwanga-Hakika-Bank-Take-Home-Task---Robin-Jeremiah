@@ -57,6 +57,38 @@ export function usePendingTopUpsCount() {
   });
 }
 
+export function useTopUpRequests(params: { page?: number; size?: number; status?: string } = {}) {
+  return useQuery({
+    queryKey: ['admin', 'top-up-requests', params],
+    queryFn: () => adminApi.getTopUpRequests(params),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useApproveTopUp() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ requestId, idempotencyKey }: { requestId: string; idempotencyKey: string }) =>
+      adminApi.approveTopUpRequest(requestId, idempotencyKey),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'top-up-requests'] });
+    },
+  });
+}
+
+export function useRejectTopUp() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ requestId, rejectionReason, idempotencyKey }: { requestId: string; rejectionReason: string; idempotencyKey: string }) =>
+      adminApi.rejectTopUpRequest(requestId, rejectionReason, idempotencyKey),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'top-up-requests'] });
+    },
+  });
+}
+
 export function useHealthStatus() {
   return useQuery({
     queryKey: ['admin', 'health'],

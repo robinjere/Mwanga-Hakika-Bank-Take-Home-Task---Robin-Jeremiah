@@ -56,6 +56,31 @@ export async function getTopUpRequests(
   return res.data;
 }
 
+export async function approveTopUpRequest(
+  requestId: string,
+  idempotencyKey: string,
+): Promise<TopUpApprovalResponse> {
+  const res = await api.post<TopUpApprovalResponse>(
+    `/top-up-requests/${requestId}/approve`,
+    null,
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  );
+  return res.data;
+}
+
+export async function rejectTopUpRequest(
+  requestId: string,
+  rejectionReason: string,
+  idempotencyKey: string,
+): Promise<TopUpApprovalResponse> {
+  const res = await api.post<TopUpApprovalResponse>(
+    `/top-up-requests/${requestId}/reject`,
+    { rejectionReason },
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  );
+  return res.data;
+}
+
 export interface HealthStatus {
   status: string;
 }

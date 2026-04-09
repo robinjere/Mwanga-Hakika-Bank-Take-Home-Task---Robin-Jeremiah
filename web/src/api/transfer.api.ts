@@ -1,5 +1,5 @@
 import api from '@/lib/axios';
-import type { Transaction, TransferRequest, PagedResponse, TransactionType, TransactionStatus } from '@/types/transaction';
+import type { Transaction, TransferRequest, BulkTransferRequest, PagedResponse, TransactionType, TransactionStatus } from '@/types/transaction';
 
 export interface TransferHistoryParams {
   page?: number;
@@ -34,4 +34,13 @@ export async function getTransferHistory(
     params: query,
   });
   return res.data;
+}
+
+export async function createBulkTransfer(
+  data: BulkTransferRequest,
+  idempotencyKey: string,
+): Promise<void> {
+  await api.post('/transfers/bulk', data, {
+    headers: { 'Idempotency-Key': idempotencyKey },
+  });
 }

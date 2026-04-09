@@ -22,7 +22,9 @@ export interface TransferRequest {
 }
 
 export interface BulkTransferRequest {
-  transfers: TransferRequest[];
+  receiverWalletId: string;
+  amount: number;
+  note?: string;
 }
 
 export interface PagedResponse<T> {
