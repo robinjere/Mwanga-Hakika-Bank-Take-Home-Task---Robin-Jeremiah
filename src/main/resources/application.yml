@@ -1,0 +1,75 @@
+server:
+  port: ${SERVER_PORT:5000}
+
+spring:
+  application:
+    name: digital-wallet-api
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5001}/${POSTGRES_DB:wallet_db}
+    username: ${POSTGRES_USER:wallet_user}
+    password: ${POSTGRES_PASSWORD:changeme}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:20}
+      connection-timeout: 30000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:5002}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5003}
+    username: ${RABBITMQ_USER:guest}
+    password: ${RABBITMQ_PASSWORD:changeme}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    listener:
+      simple:
+        acknowledge-mode: manual
+        prefetch: 5
+        concurrency: 3
+
+app:
+  security:
+    jwt-secret: ${JWT_SECRET:ZGV2LXNlY3JldC1jaGFuZ2UtaW4tcHJvZHVjdGlvbi1taW4tMjU2LWJpdHM=}
+    access-token-expiry-minutes: ${JWT_ACCESS_EXPIRY_MINUTES:15}
+    refresh-token-expiry-days: ${JWT_REFRESH_EXPIRY_DAYS:7}
+  wallet:
+    transfer-min-amount: ${WALLET_TRANSFER_MIN_AMOUNT:1000}
+    transfer-max-amount: ${WALLET_TRANSFER_MAX_AMOUNT:5000000}
+    transfer-daily-limit: ${WALLET_TRANSFER_DAILY_LIMIT:10000000}
+    topup-max-amount: ${WALLET_TOPUP_MAX_AMOUNT:50000000}
+    rate-limit-per-minute: ${WALLET_RATE_LIMIT_PER_MIN:10}
+  rabbitmq:
+    exchange: wallet.transfers.bulk
+    queue: wallet.transfer.queue
+    dlq: wallet.transfer.queue.dlq
+    routing-key: transfer.execute
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+  api-docs:
+    path: /api-docs
+
+logging:
+  level:
+    root: ${LOG_LEVEL:INFO}
+  pattern:
+    console: '%d{ISO8601} [%thread] %-5level %logger{36} - %msg%n'

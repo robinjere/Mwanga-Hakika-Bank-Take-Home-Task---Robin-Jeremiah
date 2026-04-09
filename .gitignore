@@ -1,0 +1,98 @@
+# ========================
+# Implementation Plans
+# ========================
+digital_wallet_impl_plan.md
+web_react_implementation_plan.md
+
+# ========================
+# Java / Maven
+# ========================
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+
+# Maven wrapper (keep wrapper jar if using mvnw)
+!.mvn/wrapper/maven-wrapper.jar
+!**/mvnw
+!**/mvnw.cmd
+
+# ========================
+# Environment / Secrets
+# ========================
+.env
+.env.*
+!.env.example
+
+# ========================
+# IDE / Editor
+# ========================
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+.factorypath
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# ========================
+# OS
+# ========================
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# ========================
+# Logs
+# ========================
+*.log
+logs/
+
+# ========================
+# Node / React (web/)
+# ========================
+web/node_modules/
+web/dist/
+web/dist-ssr/
+web/.local
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# ========================
+# Flutter / Dart (wallet_app/)
+# ========================
+wallet_app/.dart_tool/
+wallet_app/build/
+wallet_app/.flutter-plugins
+wallet_app/.flutter-plugins-dependencies
+wallet_app/.pub-cache/
+wallet_app/.pub/
+**/doc/api/
+**/ios/Flutter/.last_build_id
+*.symbols
+app.*.map.json
+
+# ========================
+# Docker
+# ========================
+docker-compose.override.yml
+
+# ========================
+# Misc
+# ========================
+*.bak
+*.tmp
+*.temp

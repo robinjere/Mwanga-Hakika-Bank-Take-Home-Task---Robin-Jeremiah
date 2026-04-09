@@ -1,0 +1,5 @@
+package tz.mhbbank.wallet_app
+
+import io.flutter.embedding.android.FlutterActivity
+
+class MainActivity : FlutterActivity()

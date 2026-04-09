@@ -1,0 +1,72 @@
+# ========================
+# Implementation Plans
+# ========================
+digital_wallet_impl_plan.md
+web_react_implementation_plan.md
+
+# ========================
+# Git
+# ========================
+.git
+.gitignore
+
+# ========================
+# IDE / Editor
+# ========================
+.idea/
+*.iml
+.vscode/
+*.swp
+*.swo
+
+# ========================
+# CI / Docker
+# ========================
+.github/
+docker-compose.yml
+docker-compose.override.yml
+Dockerfile
+.dockerignore
+
+# ========================
+# Environment
+# ========================
+.env
+.env.*
+
+# ========================
+# Documentation
+# ========================
+README.md
+docs/
+*.md
+
+# ========================
+# Java build output
+# ========================
+target/
+
+# ========================
+# Node / React (web/)
+# ========================
+web/
+wallet_app/
+
+# ========================
+# OS
+# ========================
+.DS_Store
+Thumbs.db
+
+# ========================
+# Logs
+# ========================
+*.log
+logs/
+
+# ========================
+# Misc
+# ========================
+*.bak
+*.tmp
+*.temp

@@ -1,0 +1,549 @@
+{
+  "info": {
+    "name": "MHB Digital Wallet API",
+    "description": "Complete API collection for the MHB Bank Digital Wallet Platform.\n\n**Setup:**\n1. Import this collection into Postman\n2. The `base_url` variable defaults to `http://localhost:5000/api/v1`\n3. Run \"Register\" then \"Login\" — the access token is auto-saved\n4. All authenticated requests use `{{access_token}}` automatically\n\n**Workflow:**\nRegister → Login → Get Wallet → Top-Up (admin) → Transfer → History",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:5000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "user_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "wallet_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "receiver_wallet_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Authentication endpoints — register, login, refresh, and logout.",
+      "item": [
+        {
+          "name": "Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const body = pm.response.json();",
+                  "    pm.collectionVariables.set('user_id', body.id);",
+                  "    pm.test('User registered successfully', () => {",
+                  "        pm.expect(body).to.have.property('id');",
+                  "        pm.expect(body).to.have.property('email');",
+                  "        pm.expect(body.role).to.eql('USER');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"John Doe\",\n  \"email\": \"john@example.com\",\n  \"phone\": \"+255712345678\",\n  \"password\": \"SecurePass@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Register a new user. A wallet is automatically created with 0 balance."
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', body.accessToken);",
+                  "    pm.collectionVariables.set('refresh_token', body.refreshToken);",
+                  "    pm.test('Login successful — tokens saved', () => {",
+                  "        pm.expect(body).to.have.property('accessToken');",
+                  "        pm.expect(body).to.have.property('refreshToken');",
+                  "        pm.expect(body.tokenType).to.eql('Bearer');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john@example.com\",\n  \"password\": \"SecurePass@123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Authenticate and receive JWT tokens. Access and refresh tokens are auto-saved to collection variables."
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', body.accessToken);",
+                  "    pm.collectionVariables.set('refresh_token', body.refreshToken);",
+                  "    pm.test('Admin login successful', () => {",
+                  "        pm.expect(body).to.have.property('accessToken');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@mhbbank.co.tz\",\n  \"password\": \"Admin@2026\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Login with the seeded admin account. Tokens are auto-saved."
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.collectionVariables.set('access_token', body.accessToken);",
+                  "    pm.collectionVariables.set('refresh_token', body.refreshToken);",
+                  "    pm.test('Token refreshed', () => {",
+                  "        pm.expect(body).to.have.property('accessToken');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "X-Refresh-Token", "value": "{{refresh_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/refresh",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "refresh"]
+            },
+            "description": "Exchange a refresh token for a new access token. Uses the auto-saved refresh token."
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout"]
+            },
+            "description": "Blacklist the current access token in Redis. Returns 204 No Content."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Wallets",
+      "description": "Wallet management endpoints.",
+      "item": [
+        {
+          "name": "Get My Wallet",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    pm.collectionVariables.set('wallet_id', body.id);",
+                  "    pm.test('Wallet retrieved — ID saved', () => {",
+                  "        pm.expect(body).to.have.property('id');",
+                  "        pm.expect(body).to.have.property('balance');",
+                  "        pm.expect(body.currency).to.eql('TZS');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/me",
+              "host": ["{{base_url}}"],
+              "path": ["wallets", "me"]
+            },
+            "description": "Get the authenticated user's own wallet. Wallet ID is auto-saved for use in other requests."
+          }
+        },
+        {
+          "name": "Get Wallet by ID (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets/{{wallet_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["wallets", "{{wallet_id}}"]
+            },
+            "description": "Admin-only: retrieve any wallet by its UUID."
+          }
+        },
+        {
+          "name": "List All Wallets (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/wallets?page=0&size=20",
+              "host": ["{{base_url}}"],
+              "path": ["wallets"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            },
+            "description": "Admin-only: list all wallets with pagination."
+          }
+        },
+        {
+          "name": "Top-Up Wallet (Admin)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const body = pm.response.json();",
+                  "    pm.test('Top-up successful', () => {",
+                  "        pm.expect(body).to.have.property('id');",
+                  "        pm.expect(body.status).to.eql('COMPLETED');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotency_key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 1000000\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/wallets/{{wallet_id}}/top-up",
+              "host": ["{{base_url}}"],
+              "path": ["wallets", "{{wallet_id}}", "top-up"]
+            },
+            "description": "Admin-only: credit a wallet. Idempotency-Key is auto-generated in the pre-request script. Re-sending with the same key returns the cached result."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transfers",
+      "description": "P2P transfer and bulk transfer endpoints.",
+      "item": [
+        {
+          "name": "P2P Transfer",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "    const body = pm.response.json();",
+                  "    pm.test('Transfer completed', () => {",
+                  "        pm.expect(body).to.have.property('referenceId');",
+                  "        pm.expect(body.referenceId).to.match(/^[A-Z0-9]{10}$/);",
+                  "        pm.expect(body.status).to.eql('COMPLETED');",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotency_key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiverWalletId\": \"{{receiver_wallet_id}}\",\n  \"amount\": 50000,\n  \"currency\": \"TZS\",\n  \"note\": \"Payment for services\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/transfers",
+              "host": ["{{base_url}}"],
+              "path": ["transfers"]
+            },
+            "description": "Initiate a P2P transfer. Set `receiver_wallet_id` collection variable first. Idempotency-Key is auto-generated. Rate limited to 10 req/min."
+          }
+        },
+        {
+          "name": "Bulk Transfer (Admin)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('idempotency_key', pm.variables.replaceIn('{{$guid}}'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "{{idempotency_key}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"receiverWalletId\": \"{{receiver_wallet_id}}\",\n  \"amount\": 500000,\n  \"currency\": \"TZS\",\n  \"note\": \"Bulk salary payment\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/transfers/bulk",
+              "host": ["{{base_url}}"],
+              "path": ["transfers", "bulk"]
+            },
+            "description": "Admin-only: queue a transfer via RabbitMQ for async processing. Returns HTTP 202 Accepted."
+          }
+        },
+        {
+          "name": "Transaction History",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/transfers/history?page=0&size=20",
+              "host": ["{{base_url}}"],
+              "path": ["transfers", "history"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            },
+            "description": "Get paginated transaction history for the authenticated user."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Top-Up Requests",
+      "description": "User top-up request submission and admin approval/rejection.",
+      "item": [
+        {
+          "name": "Submit Top-Up Request",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 500000,\n  \"referenceNote\": \"Bank deposit ref: TZS-2026-04-001\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/top-up-requests",
+              "host": ["{{base_url}}"],
+              "path": ["top-up-requests"]
+            },
+            "description": "Submit a top-up request for admin approval."
+          }
+        },
+        {
+          "name": "List Pending Requests (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/top-up-requests?page=0&size=20",
+              "host": ["{{base_url}}"],
+              "path": ["top-up-requests"],
+              "query": [
+                { "key": "page", "value": "0" },
+                { "key": "size", "value": "20" }
+              ]
+            },
+            "description": "Admin-only: list all pending top-up requests with pagination."
+          }
+        },
+        {
+          "name": "Approve Top-Up Request (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": {
+              "raw": "{{base_url}}/top-up-requests/{{topup_request_id}}/approve",
+              "host": ["{{base_url}}"],
+              "path": ["top-up-requests", "{{topup_request_id}}", "approve"]
+            },
+            "description": "Admin-only: approve a pending top-up request. Set `topup_request_id` variable from the List Pending response."
+          }
+        },
+        {
+          "name": "Reject Top-Up Request (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Invalid bank reference — please resubmit with correct details\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/top-up-requests/{{topup_request_id}}/reject",
+              "host": ["{{base_url}}"],
+              "path": ["top-up-requests", "{{topup_request_id}}", "reject"]
+            },
+            "description": "Admin-only: reject a pending top-up request with a reason."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Health & Docs",
+      "description": "Actuator health check and API documentation.",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:5000/actuator/health",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["actuator", "health"]
+            },
+            "description": "Spring Boot Actuator health endpoint. Returns {\"status\":\"UP\"} when all dependencies are healthy."
+          }
+        },
+        {
+          "name": "OpenAPI JSON",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "http://localhost:5000/api-docs",
+              "protocol": "http",
+              "host": ["localhost"],
+              "port": "5000",
+              "path": ["api-docs"]
+            },
+            "description": "Raw OpenAPI 3.0 specification in JSON format."
+          }
+        }
+      ]
+    }
+  ]
+}
