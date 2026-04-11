@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:wallet_app/features/transfer/data/transfer_service.dart';
-import 'package:wallet_app/features/transfer/domain/transfer_model.dart';
 import 'package:wallet_app/features/transfer/providers/transfer_provider.dart';
 import 'package:wallet_app/features/transfer/ui/transfer_screen.dart';
 

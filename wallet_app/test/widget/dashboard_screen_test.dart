@@ -8,7 +8,6 @@ import 'package:wallet_app/features/wallet/data/wallet_service.dart';
 import 'package:wallet_app/features/wallet/domain/wallet_model.dart';
 import 'package:wallet_app/features/wallet/providers/wallet_provider.dart';
 import 'package:wallet_app/features/wallet/ui/dashboard_screen.dart';
-import 'package:wallet_app/features/auth/providers/auth_provider.dart';
 
 class _MockWalletService extends Mock implements WalletService {}
 
