@@ -44,10 +44,10 @@ jobs:
           channel: 'stable'
 
       - name: Get Flutter dependencies
-        run: cd flutter_app && flutter pub get
+        run: cd wallet_app && flutter pub get
 
       - name: Analyze Flutter code
-        run: cd flutter_app && flutter analyze
+        run: cd wallet_app && flutter analyze
 
       - name: Run Flutter tests
-        run: cd flutter_app && flutter test
+        run: cd wallet_app && flutter test
