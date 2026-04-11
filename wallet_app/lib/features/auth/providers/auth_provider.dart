@@ -66,8 +66,9 @@ class AuthNotifier extends StateNotifier<AuthState> {
       final tokens = await _authService.login(email, password);
       await _storage.saveTokens(tokens.accessToken, tokens.refreshToken);
       state = state.copyWith(isLoggedIn: true, isLoading: false);
-    } catch (e) {
-      state = state.copyWith(isLoading: false, error: e.toString());
+    } on Exception catch (e) {
+      final message = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+      state = state.copyWith(isLoading: false, error: message);
     }
   }
 
