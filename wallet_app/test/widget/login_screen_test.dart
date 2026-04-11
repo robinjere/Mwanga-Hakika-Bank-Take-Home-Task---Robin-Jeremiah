@@ -33,9 +33,14 @@ void main() {
   });
 
   testWidgets('LoginScreen validates empty fields', (tester) async {
+    final mockAuth = _MockAuthService();
+
     await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(home: LoginScreen()),
+      ProviderScope(
+        overrides: [
+          authServiceProvider.overrideWithValue(mockAuth),
+        ],
+        child: const MaterialApp(home: LoginScreen()),
       ),
     );
 
